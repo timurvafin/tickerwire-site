@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickerwire — лента событий по акциям</title>
+<meta name="description" content="Новости по акциям индекса Мосбиржи в виде событий: тикер, тип события, тональность и ссылка на первоисточник. Telegram-бот и API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --text: #121620;
+  --muted: #5b6475;
+  --border: #dde2ea;
+  --accent: #1f5eff;
+  --accent-text: #ffffff;
+  --pos: #12804a;
+  --pos-bg: #e3f5ec;
+  --neg: #c22d2d;
+  --neg-bg: #fbe6e6;
+  --neu: #5b6475;
+  --neu-bg: #eceff3;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1117;
+    --surface: #161b24;
+    --surface-2: #1e2530;
+    --text: #e8ecf2;
+    --muted: #97a1b3;
+    --border: #2a3240;
+    --accent: #5b8cff;
+    --accent-text: #0e1117;
+    --pos: #4cc98a;
+    --pos-bg: #143326;
+    --neg: #ff7a7a;
+    --neg-bg: #3a1a1d;
+    --neu: #a3adbf;
+    --neu-bg: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1117;
+  --surface: #161b24;
+  --surface-2: #1e2530;
+  --text: #e8ecf2;
+  --muted: #97a1b3;
+  --border: #2a3240;
+  --accent: #5b8cff;
+  --accent-text: #0e1117;
+  --pos: #4cc98a;
+  --pos-bg: #143326;
+  --neg: #ff7a7a;
+  --neg-bg: #3a1a1d;
+  --neu: #a3adbf;
+  --neu-bg: #232a36;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header.top {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+.logo svg { flex: none; }
+nav.links { display: flex; gap: 18px; align-items: center; }
+nav.links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.links a:hover { color: var(--text); }
+@media (max-width: 720px) { nav.links a.hide-sm { display: none; } }
+.theme-btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 16px;
+}
+.btn {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  border: 0; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+section { padding: 56px 0; }
+section + section { border-top: 1px solid var(--border); }
+h1 { font-size: clamp(30px, 5.5vw, 48px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; }
+h2 { font-size: clamp(24px, 3.6vw, 32px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 18px; margin: 0 0 8px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 0 24px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.hero { display: grid; gap: 32px; grid-template-columns: 1.1fr 1fr; align-items: center; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 20px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
+.facts li::before { content: "— "; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.event-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--surface-2);
+  color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.ticker { font-family: var(--mono); font-weight: 600; color: var(--text); background: var(--surface-2); }
+.tone-pos { color: var(--pos); background: var(--pos-bg); }
+.tone-neg { color: var(--neg); background: var(--neg-bg); }
+.tone-neu { color: var(--neu); background: var(--neu-bg); }
+.imp { letter-spacing: 1px; color: var(--accent); background: transparent; padding-left: 0; }
+.event-time { font-family: var(--mono); color: var(--muted); font-size: 12px; margin-left: auto; }
+.event-headline { font-weight: 600; margin: 0 0 6px; }
+.event-src { font-size: 13px; color: var(--muted); }
+.event-src a { word-break: break-word; }
+.sample-label { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+
+.anatomy { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; align-items: start; }
+@media (max-width: 860px) { .anatomy { grid-template-columns: 1fr; } }
+pre.json {
+  margin: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; font: 13px/1.5 var(--mono); overflow-x: auto; color: var(--text);
+}
+dl.fields { margin: 16px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; }
+dl.fields dt { font-family: var(--mono); color: var(--muted); }
+dl.fields dd { margin: 0; }
+
+.feed { display: grid; gap: 10px; margin-top: 20px; }
+.feed-status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--pos); }
+
+.grid2 { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
+.grid3 { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
+@media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.card ul { margin: 8px 0 0; padding-left: 18px; }
+.card li { margin: 4px 0; }
+
+.plan { display: flex; flex-direction: column; }
+.plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.price { font-size: 30px; font-weight: 700; margin: 4px 0 0; }
+.price small { font-size: 15px; font-weight: 500; color: var(--muted); }
+.plan ul { flex: 1; }
+.promo {
+  margin-top: 20px; padding: 14px 16px; border-radius: var(--radius);
+  background: var(--surface-2); border: 1px dashed var(--border); font-size: 15px;
+}
+
+form.waitlist { display: grid; gap: 14px; max-width: 520px; margin-top: 20px; }
+ol.steps { line-height: 1.8; padding-left: 20px; margin: 16px 0 20px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; padding: 1px 6px; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,.12)); }
+label.field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+input[type=email], input[type=text], select {
+  font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); width: 100%;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+label.consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.form-msg { font-size: 14px; min-height: 1.4em; }
+.form-msg.ok { color: var(--pos); }
+.form-msg.err { color: var(--neg); }
+
+details.faq { border-bottom: 1px solid var(--border); padding: 14px 0; }
+details.faq summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::after { content: "+"; float: right; color: var(--muted); }
+details.faq[open] summary::after { content: "−"; }
+details.faq p { margin: 10px 0 0; color: var(--muted); }
+
+footer { border-top: 1px solid var(--border); padding: 32px 0 48px; font-size: 13px; color: var(--muted); }
+footer .disclaimer { color: var(--text); font-weight: 500; margin: 0 0 12px; }
+footer nav { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Tickerwire">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--accent)"/>
+        <path d="M5 15h3l2-6 3 9 2-5h4" fill="none" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Tickerwire
+    </a>
+    <nav class="links">
+      <a class="hide-sm" href="#demo">Демо</a>
+      <a class="hide-sm" href="#pricing">Тарифы</a>
+      <a class="hide-sm" href="#faq">Вопросы</a>
+      <a href="#start">Бот</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap hero">
+      <div>
+        <h1>Новость по вашей бумаге — уже с тикером и тональностью</h1>
+        <p class="lead">Tickerwire читает открытые источники и через несколько минут после публикации присылает событие: какая бумага, что случилось, позитив это или негатив. И ссылку на первоисточник, чтобы вы проверили сами.</p>
+        <div class="cta">
+          <a class="btn bot-link" href="https://t.me/tickerwire_bot?start=site" target="_blank" rel="noopener">Открыть бота</a>
+          <a class="btn ghost" href="#demo">Посмотреть ленту</a>
+        </div>
+        <ul class="facts">
+          <li>акции индекса Мосбиржи и крипта</li>
+          <li>Telegram-бот</li>
+          <li>бесплатно — с задержкой 15 минут</li>
+        </ul>
+      </div>
+      <div class="card" aria-label="Пример события">
+        <p class="sample-label">Так выглядит событие (пример, событие вымышленное)</p>
+        <div class="event-meta">
+          <span class="tag ticker">TICK</span>
+          <span class="tag">дивиденды</span>
+          <span class="tag tone-pos">позитив</span>
+          <span class="tag imp" title="Важность">●●●</span>
+          <span class="event-time">10:42</span>
+        </div>
+        <p class="event-headline">Совет директоров вынес на собрание акционеров дивиденды за 9 месяцев выше прошлогодних</p>
+        <div class="event-src">Источник: <a href="#" onclick="return false">раскрытие эмитента</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="anatomy">
+    <div class="wrap anatomy">
+      <div>
+        <h2>Из чего состоит событие</h2>
+        <p class="muted">Мы не пересылаем новость целиком. Мы пересказываем суть своими словами и раскладываем её по полям, которые удобно фильтровать глазами или кодом.</p>
+        <dl class="fields">
+          <dt>tickers</dt><dd>бумаги, которых касается событие</dd>
+          <dt>event_type</dt><dd>тип: дивиденды, отчётность, допэмиссия, байбэк, M&amp;A, санкции и регулятор, суд, менеджмент и другие</dd>
+          <dt>importance</dt><dd>важность от 1 до 3</dd>
+          <dt>sentiment</dt><dd>тональность новости: позитив, негатив или нейтрально. Это автоматическая оценка текста, а не прогноз цены</dd>
+          <dt>source_url</dt><dd>ссылка на первоисточник</dd>
+        </dl>
+      </div>
+      <pre class="json" aria-label="Пример события в JSON">{
+  "id": "evt_01JF8Q…",
+  "published_at": "2026-12-08T10:42:05+03:00",
+  "headline": "Совет директоров вынес на собрание…",
+  "event_type": "dividends",
+  "importance": 3,
+  "sentiment": "positive",
+  "tickers": ["TICK"],
+  "source": "Раскрытие эмитента",
+  "source_url": "https://…"
+}</pre>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2>Из ленты</h2>
+      <p class="muted">Последние важные события из ленты. Живой поток — в боте.</p>
+      <div class="feed-status"><span class="dot" id="feedDot"></span><span id="feedStatus">Загружаем…</span></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Кому пригодится</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Частным трейдерам</h3>
+          <p class="muted">Вы держите пять-десять бумаг и не хотите весь день читать десяток каналов.</p>
+          <ul>
+            <li>бот присылает только события по вашим бумагам;</li>
+            <li>по тегам за секунду видно, что за новость и насколько она важна;</li>
+            <li>ссылка на первоисточник всегда под рукой.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Алготрейдерам</h3>
+          <p class="muted">Вам нужны новости как данные, а не как текст для чтения.</p>
+          <ul>
+            <li>REST и WebSocket, JSON с постоянной схемой;</li>
+            <li>тикер и тип события уже размечены;</li>
+            <li>история событий с 30.06.2026 для бэктеста.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Тарифы</h2>
+      <p class="muted">Цены на время пилота. Бесплатный тариф работает уже сейчас. Оплата откроется в январе 2027: команда /pro в боте записывает в лист ожидания.</p>
+      <div class="grid3">
+        <div class="card plan">
+          <h3>Free</h3>
+          <p class="price">0 ₽</p>
+          <ul>
+            <li>бот с задержкой 15 минут;</li>
+            <li>до 3 бумаг в фильтре.</li>
+          </ul>
+        </div>
+        <div class="card plan featured">
+          <h3>Trader</h3>
+          <p class="price">990 ₽ <small>/ мес</small></p>
+          <ul>
+            <li>бот без задержки;</li>
+            <li>все бумаги индекса и крипта;</li>
+            <li>фильтр по вашему портфелю;</li>
+            <li>важность и тональность.</li>
+          </ul>
+        </div>
+        <div class="card plan">
+          <h3>API Beta</h3>
+          <p class="price">4 900 ₽ <small>/ мес</small></p>
+          <ul>
+            <li>REST и WebSocket;</li>
+            <li>60 запросов в минуту;</li>
+            <li>история с 30.06.2026;</li>
+            <li>бета: доступ выдаём из листа ожидания.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="promo"><strong>−50 % на 3 месяца</strong> первым 50 участникам листа ожидания — на Trader и API Beta.</div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>Как подключить</h2>
+      <ol class="steps">
+        <li>Откройте бота <a class="bot-link" href="https://t.me/tickerwire_bot?start=site" target="_blank" rel="noopener">@tickerwire_bot</a>.</li>
+        <li>Добавьте свои бумаги: <code>/add SBER GAZP BTC</code>.</li>
+        <li>Получайте события. <code>/last</code> покажет последние, <code>/pro</code> запишет на тариф без задержки.</li>
+      </ol>
+      <div class="cta"><a class="btn bot-link" href="https://t.me/tickerwire_bot?start=site" target="_blank" rel="noopener">Открыть бота</a></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Вопросы</h2>
+      <details class="faq">
+        <summary>Вы подсказываете, что делать с акциями?</summary>
+        <p>Нет. Мы сообщаем факт, тип события и автоматическую оценку тональности текста. Решения о сделках вы принимаете сами. Tickerwire не инвестиционный советник.</p>
+      </details>
+      <details class="faq">
+        <summary>Откуда берутся новости?</summary>
+        <p>Из открытых источников: сообщения ЦБ, раскрытие эмитентов, деловые СМИ. Заголовок мы пересказываем своими словами и всегда ставим ссылку на первоисточник.</p>
+      </details>
+      <details class="faq">
+        <summary>Как быстро приходит событие?</summary>
+        <p>Цель — в течение нескольких минут после публикации в источнике. Сейчас мы замеряем задержку и опубликуем реальные цифры до запуска.</p>
+      </details>
+      <details class="faq">
+        <summary>Насколько точно определяется тикер и тональность?</summary>
+        <p>Разметку делает модель, и она иногда ошибается. Цель — 90 % верных пар «тикер + тип события» на ручной выборке. Результаты замера выложим здесь же.</p>
+      </details>
+      <details class="faq">
+        <summary>Какие бумаги покрываете?</summary>
+        <p>Акции из индекса Мосбиржи, около 40 эмитентов, и криптовалюты, которые торгуются на Мосбирже: BTC, ETH, SOL, XRP, TRX, USDT.</p>
+      </details>
+      <details class="faq">
+        <summary>Когда запуск и что со скидкой?</summary>
+        <p>Бесплатный тариф работает уже сейчас. Оплату откроем в январе 2027. Первые 50 человек, которые нажмут /pro в боте, получат −50 % на 3 месяца.</p>
+      </details>
+      <details class="faq">
+        <summary>Как отписаться?</summary>
+        <p>Уберите бумаги командой <code>/del</code> или остановите бота в Telegram. Бот хранит только ваш Telegram ID и список бумаг.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer">Не является индивидуальной инвестиционной рекомендацией (39-ФЗ). Факты и автоматическая оценка тональности.</p>
+    <p>Tickerwire не связан с ПАО Московская Биржа. Названия эмитентов и тикеры используются только для указания на бумагу. Права на исходные материалы принадлежат их правообладателям.</p>
+    <p>© <span id="year">2026</span> Tickerwire</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Тема: системная по умолчанию, ручной выбор запоминаем.
+  var root = document.documentElement;
+  try {
+    var saved = localStorage.getItem("tw-theme");
+    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  } catch (e) {}
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var cur = root.getAttribute("data-theme");
+    if (!cur) cur = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("tw-theme", next); } catch (e) {}
+  });
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Демо-лента.
+  var TYPE_RU = {
+    dividends: "дивиденды", earnings: "отчётность", guidance: "прогноз компании",
+    offering: "допэмиссия / SPO", buyback: "байбэк", mna: "M&A",
+    sanctions_regulatory: "санкции / регулятор", macro_rate: "ставка / инфляция",
+    management: "менеджмент", legal: "суд / штраф", insider: "сделки инсайдеров",
+    rating: "рейтинг / таргет", operations: "операционные", other: "другое"
+  };
+  var TONE = {
+    positive: ["позитив", "tone-pos"], negative: ["негатив", "tone-neg"],
+    neutral: ["нейтрально", "tone-neu"]
+  };
+  var SAMPLE = [
+    { published_at: null, headline: "Совет директоров вынес на собрание акционеров дивиденды за 9 месяцев выше прошлогодних",
+      event_type: "dividends", importance: 3, sentiment: "positive", tickers: ["TICK"], source: "Раскрытие эмитента", source_url: "" },
+    { published_at: null, headline: "Регулятор оштрафовал компанию за нарушение антимонопольного законодательства",
+      event_type: "legal", importance: 2, sentiment: "negative", tickers: ["ABCD"], source: "Деловое СМИ", source_url: "" },
+    { published_at: null, headline: "Компания опубликовала операционные результаты за ноябрь: добыча на уровне прошлого года",
+      event_type: "operations", importance: 1, sentiment: "neutral", tickers: ["WXYZ"], source: "Пресс-релиз компании", source_url: "" }
+  ];
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function fmtTime(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" });
+  }
+  function safeUrl(u) {
+    try { var p = new URL(u, location.href); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; }
+    catch (e) { return ""; }
+  }
+  function renderEvent(ev, sample) {
+    var card = el("article", "card");
+    var meta = el("div", "event-meta");
+    (ev.tickers || []).slice(0, 4).forEach(function (t) { meta.appendChild(el("span", "tag ticker", String(t && t.secid ? t.secid : t))); });
+    meta.appendChild(el("span", "tag", TYPE_RU[String(ev.event_type).toLowerCase()] || ev.event_type || "другое"));
+    var tone = TONE[String(ev.sentiment).toLowerCase()];
+    if (tone) meta.appendChild(el("span", "tag " + tone[1], tone[0]));
+    var imp = Math.max(0, Math.min(3, parseInt(ev.importance, 10) || 0));
+    if (imp) { var s = el("span", "tag imp", "●●●".slice(0, imp)); s.title = "Важность " + imp + " из 3"; meta.appendChild(s); }
+    meta.appendChild(el("span", "event-time", sample ? "пример" : fmtTime(ev.published_at)));
+    card.appendChild(meta);
+    card.appendChild(el("p", "event-headline", ev.headline || ""));
+    var src = el("div", "event-src", "Источник: ");
+    var url = ev.source_url ? safeUrl(ev.source_url) : "";
+    if (url) {
+      var a = el("a", null, ev.source || new URL(url).hostname);
+      a.href = url; a.target = "_blank"; a.rel = "noopener nofollow";
+      src.appendChild(a);
+    } else {
+      src.appendChild(document.createTextNode(ev.source || "—"));
+    }
+    card.appendChild(src);
+    return card;
+  }
+  function show(events, sample) {
+    var feed = document.getElementById("feed");
+    feed.textContent = "";
+    events.forEach(function (ev) { feed.appendChild(renderEvent(ev, sample)); });
+  }
+  function setStatus(text, live) {
+    document.getElementById("feedStatus").textContent = text;
+    document.getElementById("feedDot").className = "dot" + (live ? " live" : "");
+  }
+  function loadFeed() {
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
+    fetch("feed.json", { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        clearTimeout(timer);
+        var evs = data && Array.isArray(data.events) ? data.events : [];
+        if (!evs.length) throw new Error("empty");
+        show(evs, false);
+        setStatus("Снимок ленты: " + fmtTime(data.generated_at) + " МСК", true);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        show(SAMPLE, true);
+        setStatus("Лента сейчас недоступна. Ниже — примеры, события вымышленные.", false);
+      });
+  }
+  loadFeed();
+
+  // Ссылки на бота несут источник перехода: t.me/tickerwire_bot?start=<utm_source>.
+  var src = (new URLSearchParams(location.search).get("utm_source") || "site").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64) || "site";
+  Array.prototype.forEach.call(document.querySelectorAll("a.bot-link"), function (a) {
+    a.href = "https://t.me/tickerwire_bot?start=" + src;
+  });
+})();
+</script>
+</body>
+</html>
