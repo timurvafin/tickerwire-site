@@ -1,1 +1,228 @@
-{"generated_at":null,"events":[]}
+{
+ "delay_minutes": 15,
+ "events": [
+  {
+   "id": "aeb0d8cef7837221",
+   "version": 1,
+   "published_at": "2026-12-10T12:16:00+00:00",
+   "updated_at": "2026-12-10T12:23:14+00:00",
+   "headline": "Венгерская MOL достигла договоренностей о выкупе российской доли в сербской NIS",
+   "event_type": "mna",
+   "importance": 3,
+   "scope": "ticker",
+   "sentiment": "negative",
+   "tickers": [
+    {
+     "secid": "GAZP",
+     "sentiment": "negative"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134725",
+   "retracted": false,
+   "cursor": "2026-12-10T12:23:14+00:00|aeb0d8cef7837221"
+  },
+  {
+   "id": "4661830807100a37",
+   "version": 1,
+   "published_at": "2026-12-10T11:36:00+00:00",
+   "updated_at": "2026-12-10T11:41:41+00:00",
+   "headline": "Путин допустил приемлемость для Аляски технологии \"НОВАТЭКа\"",
+   "event_type": "other",
+   "importance": 2,
+   "scope": "ticker",
+   "sentiment": "positive",
+   "tickers": [
+    {
+     "secid": "NVTK",
+     "sentiment": "positive"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134713",
+   "retracted": false,
+   "cursor": "2026-12-10T11:41:41+00:00|4661830807100a37"
+  },
+  {
+   "id": "951e4045f5ffbb7a",
+   "version": 1,
+   "published_at": "2026-12-10T10:07:00+00:00",
+   "updated_at": "2026-12-10T10:13:23+00:00",
+   "headline": "Сбер в 2027 году намерен секьюритизировать авто- и потребкредиты на сумму свыше 300-400 млрд руб.",
+   "event_type": "guidance",
+   "importance": 2,
+   "scope": "ticker",
+   "sentiment": "neutral",
+   "tickers": [
+    {
+     "secid": "SBER",
+     "sentiment": "neutral"
+    },
+    {
+     "secid": "SBERP",
+     "sentiment": "neutral"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134670",
+   "retracted": false,
+   "cursor": "2026-12-10T10:13:23+00:00|951e4045f5ffbb7a"
+  },
+  {
+   "id": "5cbc76dfcb2f44ed",
+   "version": 1,
+   "published_at": "2026-12-10T09:51:00+00:00",
+   "updated_at": "2026-12-10T09:56:31+00:00",
+   "headline": "Договор на поставку российского газа в Сербию впервые продлен всего на месяц",
+   "event_type": "operations",
+   "importance": 3,
+   "scope": "ticker",
+   "sentiment": "negative",
+   "tickers": [
+    {
+     "secid": "GAZP",
+     "sentiment": "negative"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134664",
+   "retracted": false,
+   "cursor": "2026-12-10T09:56:31+00:00|5cbc76dfcb2f44ed"
+  },
+  {
+   "id": "cc1b02bab8de7d19",
+   "version": 1,
+   "published_at": "2026-12-10T09:30:23+00:00",
+   "updated_at": "2026-12-10T09:31:55+00:00",
+   "headline": "Сбербанк объявил о снижении ставки по рыночной ипотеке",
+   "event_type": "other",
+   "importance": 2,
+   "scope": "ticker",
+   "sentiment": "neutral",
+   "tickers": [
+    {
+     "secid": "SBER",
+     "sentiment": "neutral"
+    },
+    {
+     "secid": "SBERP",
+     "sentiment": "neutral"
+    }
+   ],
+   "source": "РБК",
+   "source_url": "https://www.rbc.ru/rbcfreenews/6b1a6b5621db9c84ba860040",
+   "retracted": false,
+   "cursor": "2026-12-10T09:31:55+00:00|cc1b02bab8de7d19"
+  },
+  {
+   "id": "6e65da6e920b0f03",
+   "version": 1,
+   "published_at": "2026-12-10T09:23:00+00:00",
+   "updated_at": "2026-12-10T09:28:50+00:00",
+   "headline": "Сбербанк с 11 декабря снизит ставки по рыночной ипотеке",
+   "event_type": "other",
+   "importance": 2,
+   "scope": "ticker",
+   "sentiment": "neutral",
+   "tickers": [
+    {
+     "secid": "SBER",
+     "sentiment": "neutral"
+    },
+    {
+     "secid": "SBERP",
+     "sentiment": "neutral"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134643",
+   "retracted": false,
+   "cursor": "2026-12-10T09:28:50+00:00|6e65da6e920b0f03"
+  },
+  {
+   "id": "56ed5bdcaf01b4ce",
+   "version": 1,
+   "published_at": "2026-12-10T07:37:46+00:00",
+   "updated_at": "2026-12-10T07:39:51+00:00",
+   "headline": "Акции «Яндекса» выросли после восстановления годового прогноза",
+   "event_type": "guidance",
+   "importance": 3,
+   "scope": "ticker",
+   "sentiment": "positive",
+   "tickers": [
+    {
+     "secid": "YDEX",
+     "sentiment": "positive"
+    }
+   ],
+   "source": "РБК",
+   "source_url": "https://www.rbc.ru/quote/10/12/2026/6ae31d5b9a794729c2e67d54",
+   "retracted": false,
+   "cursor": "2026-12-10T07:39:51+00:00|56ed5bdcaf01b4ce"
+  },
+  {
+   "id": "939450cbba25d54c",
+   "version": 1,
+   "published_at": "2026-12-10T07:09:15+00:00",
+   "updated_at": "2026-12-10T07:10:42+00:00",
+   "headline": "«Яндекс» пересмотрел финансовые последствия атак БПЛА",
+   "event_type": "guidance",
+   "importance": 3,
+   "scope": "ticker",
+   "sentiment": "positive",
+   "tickers": [
+    {
+     "secid": "YDEX",
+     "sentiment": "positive"
+    }
+   ],
+   "source": "РБК",
+   "source_url": "https://www.rbc.ru/business/10/12/2026/6b1a4bf2a7c1f0bd810aa9a9",
+   "retracted": false,
+   "cursor": "2026-12-10T07:10:42+00:00|939450cbba25d54c"
+  },
+  {
+   "id": "df0fc4ab25231ad1",
+   "version": 1,
+   "published_at": "2026-12-09T16:15:00+00:00",
+   "updated_at": "2026-12-09T16:20:45+00:00",
+   "headline": "Индекс МосБиржи поднялся выше 2240п, рост фишек компенсировал отсечку \"ЛУКОЙЛа\"",
+   "event_type": "dividends",
+   "importance": 3,
+   "scope": "ticker",
+   "sentiment": "negative",
+   "tickers": [
+    {
+     "secid": "LKOH",
+     "sentiment": "negative"
+    }
+   ],
+   "source": "Интерфакс",
+   "source_url": "https://www.interfax.ru/business/1134500",
+   "retracted": false,
+   "cursor": "2026-12-09T16:20:45+00:00|df0fc4ab25231ad1"
+  },
+  {
+   "id": "ddb27b66cd23ae4f",
+   "version": 1,
+   "published_at": "2026-12-09T15:57:36+00:00",
+   "updated_at": "2026-12-09T15:59:15+00:00",
+   "headline": "В Минэнерго Казахстана сообщили об отсутствии обращений по «Лукойлу»",
+   "event_type": "mna",
+   "importance": 2,
+   "scope": "ticker",
+   "sentiment": "neutral",
+   "tickers": [
+    {
+     "secid": "LKOH",
+     "sentiment": "neutral"
+    }
+   ],
+   "source": "РБК",
+   "source_url": "https://www.rbc.ru/rbcfreenews/6b1970c980a7b8a9da52e368",
+   "retracted": false,
+   "cursor": "2026-12-09T15:59:15+00:00|ddb27b66cd23ae4f"
+  }
+ ],
+ "generated_at": "2026-12-10T14:34:02+00:00"
+}
